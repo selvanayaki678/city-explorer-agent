@@ -15,7 +15,11 @@
       "codeLocation": "app/Weather/",
       "runtimeVersion": "PYTHON_3_14",
       "networkMode": "PUBLIC",
-      "protocol": "A2A"
+      "protocol": "A2A",
+      "envVars": [
+      { "name": "GATEWAY_URL", "value": "https://city-explorer-agent-gateway-yrh0w5rf5u.gateway.bedrock-agentcore.us-east-1.amazonaws.com/mcp"},
+      { "name": "GOOGLE_API_KEY", "value": "" }
+    ]
     }
   ],
   "memories": [],

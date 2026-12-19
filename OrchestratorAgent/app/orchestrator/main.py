@@ -1,6 +1,7 @@
 import os
 from bedrock_agentcore.runtime import BedrockAgentCoreApp
 
+
 SYSTEM_PROMPT = """You are a City Explorer orchestrator. You answer by delegating to two specialist agents:
 - ask_places_agent: things to do, places, routes, meeting spots, neighborhood comparisons.
 - ask_conditions_agent: air quality, weather, rain chance, UV, sunrise and sunset.
@@ -25,7 +26,7 @@ def get_graph():
     """Heavy imports and graph construction happen on first use, not at module load."""
     global _graph
     if _graph is None:
-        from langchain_aws import ChatBedrockConverse
+        from langchain_google_genai import ChatGoogleGenerativeAI
         from langchain_core.tools import tool
         from langgraph.prebuilt import create_react_agent
         import city_tools as t 
@@ -44,9 +45,11 @@ def get_graph():
             e.g. 'Air quality and weather in Indiranagar, Bengaluru'."""
             return t.conditions(question)
 
-        llm = ChatBedrockConverse(
-            model=os.getenv("BEDROCK_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"),
-            region_name=os.getenv("AWS_REGION", "us-east-1"))
+        llm = ChatGoogleGenerativeAI(
+            model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+            temperature=0,
+            max_retries=2,
+        )
         _graph = create_react_agent(llm, [ask_places_agent, ask_conditions_agent], prompt=SYSTEM_PROMPT)
     return _graph
 

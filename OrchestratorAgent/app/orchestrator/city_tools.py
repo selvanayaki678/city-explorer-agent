@@ -3,10 +3,10 @@ import json, os, uuid
 REGION = os.getenv("AGENTS_REGION", "us-east-1")
 PLACES_ARN = os.getenv(
     "PLACES_AGENT_ARN",
-    "arn:aws:bedrock-agentcore:us-east-1:717914742106:runtime/Cityplacesagent_Placesagent-OBqzJF2sa2")
+    "arn:aws:bedrock-agentcore:us-east-1:717914742106:runtime/Cityplacesagent_Placesagent-HgPFMP5qUE")
 CONDITIONS_ARN = os.getenv(
     "CONDITIONS_AGENT_ARN",
-    "arn:aws:bedrock-agentcore:us-east-1:717914742106:runtime/Weatheragent_Weather-rlfVBpGGfG")
+    "arn:aws:bedrock-agentcore:us-east-1:717914742106:runtime/Weatheragent_Weather-My57G03GL2")
 
 _client = None
 

@@ -1,7 +1,7 @@
 {
-  "$schema": "https://schema.agentcore.aws.dev/v1/agentcore.json",
   "name": "OrchestratorAgent",
-  "version": 1,
+  "version": 2,
+  "migratedFrom": "v1",
   "managedBy": "CDK",
   "tags": {
     "agentcore:created-by": "agentcore-cli",
@@ -14,6 +14,12 @@
       "entrypoint": "main.py",
       "codeLocation": "app/orchestrator/",
       "runtimeVersion": "PYTHON_3_13",
+      "envVars": [
+        {
+          "name": "GOOGLE_API_KEY",
+          "value": ""
+        }
+      ],
       "networkMode": "PUBLIC",
       "protocol": "HTTP"
     }
@@ -26,8 +32,6 @@
   "agentCoreGateways": [],
   "policyEngines": [],
   "configBundles": [],
-  "abTests": [],
   "harnesses": [],
-  "datasets": [],
   "payments": []
 }
