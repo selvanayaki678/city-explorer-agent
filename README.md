@@ -4,6 +4,10 @@ Three agents, built with different frameworks, that work together over **A2A**. 
 
 > Ask: *"What can I do in Indiranagar, Bengaluru, and how is the air quality?"*
 
+## Architecture Diagram
+<img width="1181" height="737" alt="City-Explorer-agent-AgentcoreGateway" src="https://github.com/user-attachments/assets/a2eaf6a6-a8fa-46b1-be9d-27b12f106c81" />
+
+
 ## Articles and demo
 
 - Part 1: I built three AI agents that talk to each other using A2A: https://lnkd.in/p/dmRFBXwT
