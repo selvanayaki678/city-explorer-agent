@@ -1,0 +1,84 @@
+[
+  {
+    "name": "find_places",
+    "description": "Find real, current places of ONE kind near an area, with distance from the area center and a map link. Use for a simple 'what is near X' request. Returns up to 5 places. Include the city in the area, for example Jayanagar, Bengaluru.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "description": "City, neighborhood or address, for example Jayanagar, Bengaluru."
+        },
+        "interest": {
+          "type": "string",
+          "description": "Kind of place, for example cafe, temple, museum or park. Leave empty for top nearby places of any type."
+        }
+      },
+      "required": ["area"]
+    }
+  },
+  {
+    "name": "plan_walking_route",
+    "description": "Build a multi-stop walking plan: pick one real place per interest and order the stops. Use when the user wants a plan, route, itinerary or evening covering SEVERAL kinds of places, for example a cafe, then a temple, then dinner. Distances are calculated, not guessed. Returns ordered stops with leg distances, straight-line walking times, totals and a Google Maps route link.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "description": "Where to start: neighborhood, address or landmark, with the city."
+        },
+        "interests": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Kinds of places to include, one stop each (2 to 5), for example cafe, temple, restaurant."
+        },
+        "keep_order": {
+          "type": "boolean",
+          "description": "True if the interests should be visited in the given order. False lets the tool pick the order that minimizes walking."
+        }
+      },
+      "required": ["area", "interests"]
+    }
+  },
+  {
+    "name": "meet_in_the_middle",
+    "description": "Find places that are fair for two people starting in different areas. Calculates the midpoint and each person's straight-line distance to every spot. Returns up to 5 spots with a map link.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "area_a": {
+          "type": "string",
+          "description": "First person's area, neighborhood or address, with the city."
+        },
+        "area_b": {
+          "type": "string",
+          "description": "Second person's area, neighborhood or address, with the city."
+        },
+        "interest": {
+          "type": "string",
+          "description": "Kind of place to meet at. Defaults to cafe."
+        }
+      },
+      "required": ["area_a", "area_b"]
+    }
+  },
+  {
+    "name": "compare_areas",
+    "description": "Compare how many places of one kind exist in each of several areas, using live data. Use for questions like which neighborhood has more cafes, parks or temples. Returns counts within 1.5 km of each area center (capped at 50) with a few example names.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "areas": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "2 to 4 areas or neighborhoods to compare, each with the city."
+        },
+        "interest": {
+          "type": "string",
+          "description": "Kind of place to count, for example cafe, park or temple."
+        }
+      },
+      "required": ["areas", "interest"]
+    }
+  }
+]

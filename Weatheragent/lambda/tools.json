@@ -1,0 +1,30 @@
+[
+  {
+    "name": "get_air_quality",
+    "description": "Current air quality for an area: US AQI with a rating, PM2.5, PM10 and UV index. Include the city in the area, for example Indiranagar, Bengaluru.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "description": "City, neighborhood or address, for example Indiranagar, Bengaluru."
+        }
+      },
+      "required": ["area"]
+    }
+  },
+  {
+    "name": "get_weather",
+    "description": "Current temperature plus today's rain chance, sunrise and sunset for an area. Include the city in the area, for example Indiranagar, Bengaluru.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "area": {
+          "type": "string",
+          "description": "City, neighborhood or address, for example Indiranagar, Bengaluru."
+        }
+      },
+      "required": ["area"]
+    }
+  }
+]

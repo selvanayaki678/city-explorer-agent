@@ -4,9 +4,12 @@ from a2a.server.events import EventQueue
 from a2a.types import AgentCapabilities, AgentCard, AgentSkill
 from a2a.utils import new_agent_text_message
 from bedrock_agentcore.runtime import serve_a2a
-from langchain_aws import ChatBedrockConverse
+#from langchain_aws import ChatBedrockConverse
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.prebuilt import create_react_agent
-from tools import get_air_quality, get_weather
+#from tools import get_air_quality, get_weather
+# remove:  from tools import get_air_quality, get_weather
+from langchain_mcp_adapters.client import MultiServerMCPClient
 
 SYSTEM_PROMPT = """You are a Conditions Agent: you report outdoor conditions using live data tools.
 Never answer from memory. Use only numbers that appear in tool output.
@@ -15,10 +18,27 @@ End with: Data by Open-Meteo.com.
 If a tool returns an error, say so plainly and suggest a more specific area name.
 Keep answers short. No greetings, sign-offs or emojis, because another agent may merge your output."""
 
-llm = ChatBedrockConverse(
-    model=os.getenv("BEDROCK_MODEL_ID", "us.anthropic.claude-haiku-4-5-20251001-v1:0"),
-    region_name=os.getenv("AWS_REGION", "us-west-2"))
-graph = create_react_agent(llm, [get_air_quality, get_weather], prompt=SYSTEM_PROMPT)
+llm = ChatGoogleGenerativeAI(
+    model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),  # orchestrator: gemini-2.5-flash
+    temperature=0,
+    max_retries=2,
+)
+#graph = create_react_agent(llm, [get_air_quality, get_weather], prompt=SYSTEM_PROMPT)
+GATEWAY_URL = os.getenv("GATEWAY_URL", "https://city-explorer-agent-gateway-yrh0w5rf5u.gateway.bedrock-agentcore.us-east-1.amazonaws.com/mcp")
+_graph = None
+
+
+async def get_graph():
+    """Load the tools from the gateway on the first request, then reuse the graph."""
+    global _graph
+    if _graph is None:
+        if not GATEWAY_URL:
+            raise RuntimeError("GATEWAY_URL is not set")
+        client = MultiServerMCPClient({"gateway": {"transport": "streamable_http", "url": GATEWAY_URL}})
+        tools = await client.get_tools()
+        print("Loaded gateway tools:", [t.name for t in tools])
+        _graph = create_react_agent(llm, tools, prompt=SYSTEM_PROMPT)
+    return _graph
 
 
 def _text(content):
@@ -29,6 +49,8 @@ def _text(content):
 
 class ConditionsExecutor(AgentExecutor):
     async def execute(self, context: RequestContext, event_queue: EventQueue):
+        #result = await graph.ainvoke({"messages": [("user", context.get_user_input())]})
+        graph = await get_graph()
         result = await graph.ainvoke({"messages": [("user", context.get_user_input())]})
         await event_queue.enqueue_event(new_agent_text_message(_text(result["messages"][-1].content)))
 
@@ -42,7 +64,7 @@ def build_card() -> AgentCard:
         description="Live air quality, weather, UV and sunset for an area. Data by Open-Meteo.com",
         url="http://localhost:9000/",
         version="1.0.0",
-        capabilities=AgentCapabilities(streaming=False),
+        capabilities=AgentCapabilities(streaming=True),
         default_input_modes=["text"], default_output_modes=["text"],
         skills=[
             AgentSkill(id="get_air_quality", name="Air quality",

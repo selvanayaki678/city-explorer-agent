@@ -5,6 +5,7 @@ description = "Places Agent"
 requires-python = ">=3.10"            # leave the template's value (your uv Python is 3.13)
 dependencies = [
     "bedrock-agentcore[a2a]", # AgentCore runtime SDK
-    "strands-agents[a2a]", # agent framework
+    "strands-agents[a2a,gemini]", # agent framework
     "requests", # Nominatim + Foursquare calls
+    "aws-opentelemetry-distro>=0.24.0",
 ]
